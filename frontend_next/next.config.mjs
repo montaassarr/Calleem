@@ -1,5 +1,8 @@
 /** @type {import('next').NextConfig} */
 
+// Demo build: sample data answered in the browser, no backend (see lib/demo/).
+const isDemo = process.env.NEXT_PUBLIC_DEMO === '1'
+
 const securityHeaders = [
   { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
@@ -18,7 +21,10 @@ const securityHeaders = [
       "font-src 'self' data: https://fonts.gstatic.com",
       "img-src 'self' data: blob: https:",
       "media-src 'self' data: blob: https:",
-      "connect-src 'self' http://localhost:8000 ws://localhost:8000 https://calleem-backend.aghzx2xe6ajmt.eu-west-3.cs.amazonlightsail.com https://*.onrender.com wss://*.onrender.com https://calleem.tech wss://calleem.tech https://*.vapi.ai wss://*.vapi.ai https://*.daily.co wss://*.daily.co http://localhost:3000 ws://localhost:3000",
+      isDemo
+        // No backend and no Vapi. The mock worker re-fetches fonts, images and flag icons, so it needs their hosts here.
+        ? "connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com https://framerusercontent.com https://purecatamphetamine.github.io"
+        : "connect-src 'self' http://localhost:8000 ws://localhost:8000 https://calleem-backend.aghzx2xe6ajmt.eu-west-3.cs.amazonlightsail.com https://*.onrender.com wss://*.onrender.com https://calleem.tech wss://calleem.tech https://*.vapi.ai wss://*.vapi.ai https://*.daily.co wss://*.daily.co http://localhost:3000 ws://localhost:3000",
       "worker-src 'self' blob:",
       "frame-ancestors 'self'",
       "base-uri 'self'",
@@ -28,6 +34,12 @@ const securityHeaders = [
 ]
 
 const nextConfig = {
+  // Always defined, so the bundler can drop the demo code from a normal build.
+  // The demo never calls a real server: its API address is a path only the mock worker answers.
+  env: {
+    NEXT_PUBLIC_DEMO: isDemo ? '1' : '',
+    ...(isDemo && { NEXT_PUBLIC_API_URL: '/demo-api' }),
+  },
   typescript: {
     ignoreBuildErrors: true,
   },
@@ -36,6 +48,7 @@ const nextConfig = {
   },
   output: 'standalone',
   async rewrites() {
+    if (isDemo) return [];
     // For server-side rewrites in Docker, use API_URL (backend service name)
     // For client-side, NEXT_PUBLIC_API_URL will be used directly
     // Priority: API_URL (Docker internal) > NEXT_PUBLIC_API_URL > localhost
@@ -70,7 +83,13 @@ const nextConfig = {
       { source: '/admin', destination: '/', permanent: false },
       { source: '/admin/:path*', destination: '/', permanent: false },
     ];
+    // The demo opens on its own entry page instead of the marketing site.
+    const demoRedirects = isDemo ? [
+      { source: '/', destination: '/login', permanent: false },
+      { source: '/signup', destination: '/login', permanent: false },
+    ] : [];
     return [
+      ...demoRedirects,
       ...adminRedirects,
       {
         source: '/dashboard/voice-agent/settings',

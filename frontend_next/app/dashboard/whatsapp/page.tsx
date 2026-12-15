@@ -183,7 +183,7 @@ export default function WhatsAppPage() {
                             </p>
                             <div className="flex flex-wrap gap-2 pt-1">
                                 <Link
-                                    href="/dashboard/whatsapp/chat"
+                                    href="/dashboard/voice-agent/chat"
                                     className="px-4 py-2 bg-[#0a4c2f] text-white rounded-xl text-sm font-semibold hover:bg-[#073922] flex items-center gap-2"
                                 >
                                     <MessageCircle className="w-4 h-4" />Open Chat Test
@@ -209,7 +209,7 @@ export default function WhatsAppPage() {
                             <p>Connect a WhatsApp Business number and every message gets an instant answer, using your services, prices, hours and calendar.</p>
                             <p>
                                 Want to see how it answers first?{" "}
-                                <Link href="/dashboard/whatsapp/chat" className="font-semibold text-[#187848] hover:underline">Try the Chat Test</Link>.
+                                <Link href="/dashboard/voice-agent/chat" className="font-semibold text-[#187848] hover:underline">Try the Chat Test</Link>.
                             </p>
                             <p>
                                 Not sure how to get the details below? Read the guide underneath, or{" "}

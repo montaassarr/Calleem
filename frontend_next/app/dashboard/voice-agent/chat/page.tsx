@@ -23,6 +23,8 @@ const TOOL_LABELS: Record<string, string> = {
     bookAppointment: "Booked the appointment",
 };
 
+const IS_DEMO = process.env.NEXT_PUBLIC_DEMO === "1";
+
 const SUGGESTIONS = [
     "Hi, what services do you offer?",
     "Can I book for tomorrow at 2pm?",
@@ -112,7 +114,7 @@ export default function ChatTestPage() {
                     </div>
                     <div className="min-w-0">
                         <h3 className="font-semibold text-sm truncate">{businessName}</h3>
-                        <span className="text-xs text-white/70">{sending ? "typing..." : "AI receptionist · online"}</span>
+                        <span className="text-xs text-white/70">{sending ? "typing..." : IS_DEMO ? "Scripted demo replies" : "AI receptionist · online"}</span>
                     </div>
                 </div>
 
@@ -120,7 +122,9 @@ export default function ChatTestPage() {
                     {messages.length === 0 && (
                         <div className="h-full flex flex-col items-center justify-center text-center gap-4 px-6">
                             <p className="text-sm text-gray-600 bg-white/80 rounded-xl px-4 py-2 shadow-sm max-w-md">
-                                Bookings made here are real: they appear in your Appointments marked &quot;Booked from the Chat Test&quot;.
+                                {IS_DEMO
+                                    ? "Replies follow a short script; no AI runs here. Bookings appear in Appointments until you reload."
+                                    : "Bookings made here are real: they appear in your Appointments marked \"Booked from the Chat Test\"."}
                             </p>
                             <div className="flex flex-wrap justify-center gap-2">
                                 {SUGGESTIONS.map((s) => (

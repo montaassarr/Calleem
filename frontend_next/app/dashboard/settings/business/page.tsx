@@ -44,7 +44,7 @@ export default function BusinessSettingsPage() {
 
     const timezoneOptions = useMemo(() => {
         const intlAny = Intl as any;
-        const timezones = typeof Intl !== "undefined" && typeof intlAny.supportedValuesOf === "function"
+        const timezones: string[] = typeof Intl !== "undefined" && typeof intlAny.supportedValuesOf === "function"
             ? intlAny.supportedValuesOf("timeZone")
             : ["UTC", "America/New_York", "Europe/London", "Europe/Paris", "Asia/Dubai"];
 

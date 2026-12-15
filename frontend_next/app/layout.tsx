@@ -51,10 +51,10 @@ export const metadata: Metadata = {
     creator: "@calleem",
   },
   robots: {
-    index: true,
+    index: process.env.NEXT_PUBLIC_DEMO !== "1", // the demo stays out of search results
     follow: true,
     googleBot: {
-      index: true,
+      index: process.env.NEXT_PUBLIC_DEMO !== "1",
       follow: true,
       'max-video-preview': -1,
       'max-image-preview': 'large',
@@ -62,7 +62,7 @@ export const metadata: Metadata = {
     },
   },
   icons: {
-    icon: "/favicon.ico",
+    icon: "/favicon-16x16.png",
     shortcut: "/favicon-16x16.png",
     apple: "/apple-touch-icon.png",
   },

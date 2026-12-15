@@ -4,6 +4,9 @@ import React, { useState } from 'react';
 import { CALL_VOLUME_OPTIONS, BUSINESS_TYPES, FormData } from './contact-constants';
 import { ArrowUpRight } from 'lucide-react';
 
+/** Shown when the API can't take the message. */
+const FALLBACK_EMAIL = 'montassartantouch@gmail.com';
+
 const ContactForm: React.FC = () => {
     const [formData, setFormData] = useState<FormData>({
         fullName: '',
@@ -19,7 +22,7 @@ const ContactForm: React.FC = () => {
 
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [submitSuccess, setSubmitSuccess] = useState(false);
-    const [submitError, setSubmitError] = useState('');
+    const [submitFailed, setSubmitFailed] = useState(false);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
         const { name, value } = e.target;
@@ -33,14 +36,22 @@ const ContactForm: React.FC = () => {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+
+        // The demo has no server to send to: go straight to the email link.
+        if (process.env.NEXT_PUBLIC_DEMO === '1') {
+            setSubmitFailed(true);
+            return;
+        }
+
         setIsSubmitting(true);
-        setSubmitError('');
+        setSubmitFailed(false);
 
         const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
         try {
             const response = await fetch(`${API_BASE}/api/v1/contacts`, {
                 method: 'POST',
+                signal: AbortSignal.timeout(10_000), // a dead server must not leave the form on "Sending..."
                 headers: {
                     'Content-Type': 'application/json',
                 },
@@ -65,7 +76,7 @@ const ContactForm: React.FC = () => {
             setSubmitSuccess(true);
         } catch (error) {
             console.error('Form submission error:', error);
-            setSubmitError('Something went wrong. Please try again.');
+            setSubmitFailed(true);
         } finally {
             setIsSubmitting(false);
         }
@@ -259,9 +270,16 @@ const ContactForm: React.FC = () => {
                 </div>
 
                 {/* Error Message */}
-                {submitError && (
-                    <div className="text-red-400 text-sm text-center bg-red-400/10 rounded-lg p-3">
-                        {submitError}
+                {submitFailed && (
+                    <div role="alert" className="text-red-200 text-sm text-center bg-red-400/10 rounded-lg p-3">
+                        Your message was not sent. Please email{' '}
+                        <a
+                            href={`mailto:${FALLBACK_EMAIL}?subject=${encodeURIComponent('Calleem request')}&body=${encodeURIComponent(formData.message)}`}
+                            className="font-semibold underline hover:text-white"
+                        >
+                            {FALLBACK_EMAIL}
+                        </a>{' '}
+                        instead.
                     </div>
                 )}
 

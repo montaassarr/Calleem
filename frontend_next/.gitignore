@@ -29,6 +29,9 @@ yarn-error.log*
 .env.development
 .env.production
 
+# Mock API worker, copied in by the demo build
+public/mockServiceWorker.js
+
 # Vercel
 .vercel
 

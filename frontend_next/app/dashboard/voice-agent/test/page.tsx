@@ -7,8 +7,16 @@ import { useAuth } from '@/contexts/AuthContext';
 import { assistantApi, vapiApi } from '@/lib/api-endpoints';
 import { Loader2, Mic, Settings, MessageSquare, ArrowLeft, Phone } from 'lucide-react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
+
+// Demo build only: a scripted transcript instead of a Vapi web call.
+const DemoCall = process.env.NEXT_PUBLIC_DEMO === '1' ? dynamic(() => import('@/components/demo/DemoCall')) : null;
 
 export default function VoiceAgentTestPage() {
+  return DemoCall ? <DemoCall /> : <VoiceAgentTest />;
+}
+
+function VoiceAgentTest() {
   const { user, isLoading: authLoading } = useAuth();
   const [assistantId, setAssistantId] = useState<string | null>(null);
   const [apiKey, setApiKey] = useState<string>(process.env.NEXT_PUBLIC_VAPI_PUBLIC_KEY || "");

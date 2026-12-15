@@ -2,11 +2,17 @@
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
-import { useState } from "react";
+import dynamic from "next/dynamic";
+import { Fragment, useState } from "react";
 
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ConfigProvider } from "@/contexts/ConfigContext";
 import { TenantProvider } from "@/contexts/TenantContext";
+
+// Demo build only (NEXT_PUBLIC_DEMO=1); the bundler drops this import from normal builds.
+const DemoGate = process.env.NEXT_PUBLIC_DEMO === "1"
+    ? dynamic(() => import("@/components/demo/DemoGate"), { ssr: false }) // the mock API only exists in the browser
+    : Fragment;
 
 export default function Providers({ children }: { children: React.ReactNode }) {
     const [queryClient] = useState(() => new QueryClient({
@@ -20,13 +26,15 @@ export default function Providers({ children }: { children: React.ReactNode }) {
 
     return (
         <QueryClientProvider client={queryClient}>
-            <AuthProvider>
-                <ConfigProvider>
-                    <TenantProvider>
-                        {children}
-                    </TenantProvider>
-                </ConfigProvider>
-            </AuthProvider>
+            <DemoGate>
+                <AuthProvider>
+                    <ConfigProvider>
+                        <TenantProvider>
+                            {children}
+                        </TenantProvider>
+                    </ConfigProvider>
+                </AuthProvider>
+            </DemoGate>
         </QueryClientProvider>
     );
 }

@@ -154,7 +154,6 @@ export interface Agent {
     avatar_url?: string;
     phone_number?: string;
     description?: string;
-    description?: string;
     status: AgentStatus;
     created_at: string;
     updated_at: string;

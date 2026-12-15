@@ -88,6 +88,13 @@ echo "NEXT_PUBLIC_API_URL=http://localhost:8000" > .env.local
 npm run dev                               # http://localhost:3000
 ```
 
+**Demo mode** — the dashboard with sample data and no backend. `NEXT_PUBLIC_DEMO=1` is the only switch: [Mock Service Worker](https://mswjs.io) answers every API call in the browser from `lib/demo/`, every page is labelled "Demo · sample data", and a reload resets the data. Any other build contains none of this code.
+
+```bash
+cd frontend_next
+NEXT_PUBLIC_DEMO=1 npm run dev            # PowerShell: $env:NEXT_PUBLIC_DEMO="1"; npm run dev
+```
+
 **Docker Compose** — alternatively copy `.env.example` to `.env` at the repo root, fill in `MONGO_ROOT_PASSWORD`, `SECRET_KEY`, `MASTER_KEY`, `AGENT_INTERNAL_TOKEN`, set `CORS_ORIGINS=http://localhost:3000` for local use, then run `docker compose up --build` to start MongoDB, the backend (`:8000`) and the frontend (`:3000`). `./start.sh` wraps both modes on Linux/macOS.
 
 Receiving calls locally requires a public URL for the Vapi webhooks (`BACKEND_URL`), e.g. via a tunnel.
