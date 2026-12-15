@@ -47,9 +47,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 }
             } catch (error) {
                 console.error('Failed to restore session:', error);
-                localStorage.removeItem('access_token');
-                localStorage.removeItem('tenant_id');
-                localStorage.removeItem('user');
+                // No response means a cancelled request (page change) or no network: keep the session.
+                if ((error as { response?: unknown }).response) {
+                    localStorage.removeItem('access_token');
+                    localStorage.removeItem('tenant_id');
+                    localStorage.removeItem('user');
+                }
             } finally {
                 setIsLoading(false);
             }
